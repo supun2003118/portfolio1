@@ -66,6 +66,17 @@ function isSafeHttpUrl(url) {
     return typeof url === "string" && /^https?:\/\//i.test(url.trim());
 }
 
+function isSafeCertificateUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return false;
+
+    const url = value.trim();
+    if (isSafeHttpUrl(url)) return true;
+
+    // Allow simple relative asset paths, but reject absolute paths, traversal,
+    // backslashes, and URL schemes.
+    return /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+$/.test(url);
+}
+
 function isValidEmail(email) {
     return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
@@ -399,6 +410,129 @@ function renderProjectsSection(config) {
 }
 
 
+// SECTION: CERTIFICATES
+function renderCertificatesSection(config) {
+    const groups = [
+        {
+            gridId: "certificatesGrid",
+            entries: config?.certificates,
+            emptyMessage: "No IT or technology certificates have been added yet.",
+            category: "certificate"
+        },
+        {
+            gridId: "sportsAchievementsGrid",
+            entries: config?.sportsAchievements,
+            emptyMessage: "No sports achievements have been added yet.",
+            category: "sports"
+        }
+    ];
+
+    groups.forEach(({ gridId, entries, emptyMessage, category }) => {
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
+
+        if (!Array.isArray(entries) || entries.length === 0) {
+            grid.innerHTML = `<p class="certificates-empty">${escapeHtml(emptyMessage)}</p>`;
+            return;
+        }
+
+        grid.innerHTML = entries.map((item) => {
+            const title = typeof item?.title === "string" && item.title.trim()
+                ? item.title.trim()
+                : "";
+            if (!title) return "";
+
+            const issuer = typeof item.issuer === "string" ? item.issuer.trim() : "";
+            const organization = typeof item.organization === "string"
+                ? item.organization.trim()
+                : "";
+            const sportEventName = typeof item.sportEventName === "string"
+                ? item.sportEventName.trim()
+                : "";
+            const date = typeof item.date === "string" ? item.date.trim() : "";
+            const year = typeof item.year === "string" || typeof item.year === "number"
+                ? String(item.year).trim()
+                : "";
+            const imageUrl = isSafeCertificateUrl(item.image) ? item.image.trim() : "";
+            const credentialUrl = isSafeCertificateUrl(item.credentialUrl)
+                ? item.credentialUrl.trim()
+                : "";
+
+            const details = category === "sports"
+                ? [
+                    sportEventName
+                        ? `<p class="certificate-detail">${escapeHtml(sportEventName)}</p>`
+                        : "",
+                    organization
+                        ? `<p class="certificate-issuer">${escapeHtml(organization)}</p>`
+                        : "",
+                    year
+                        ? `<p class="certificate-date">${escapeHtml(year)}</p>`
+                        : ""
+                ].join("")
+                : [
+                    issuer
+                        ? `<p class="certificate-issuer">${escapeHtml(issuer)}</p>`
+                        : "",
+                    date
+                        ? `<p class="certificate-date">${escapeHtml(date)}</p>`
+                        : ""
+                ].join("");
+
+            const placeholder = `
+                <div class="certificate-placeholder" aria-hidden="true">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Preview unavailable</span>
+                </div>`;
+
+            const imageContent = imageUrl
+                ? `<img src="${escapeHtml(imageUrl)}"
+                        alt="${escapeHtml(title)} image"
+                        loading="lazy"
+                        decoding="async">
+                   ${placeholder}`
+                : placeholder;
+
+            const media = credentialUrl
+                ? `<a class="certificate-media"
+                      href="${escapeHtml(credentialUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="View certificate or achievement: ${escapeHtml(title)}">
+                       ${imageContent}
+                   </a>`
+                : `<div class="certificate-media">${imageContent}</div>`;
+
+            const viewLink = credentialUrl
+                ? `<a class="certificate-link"
+                      href="${escapeHtml(credentialUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer">View Certificate
+                       <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                   </a>`
+                : "";
+
+            return `
+                <article class="certificate-card">
+                    ${media}
+                    <div class="certificate-content">
+                        <h4>${escapeHtml(title)}</h4>
+                        ${details}
+                        ${viewLink}
+                    </div>
+                </article>`;
+        }).join("");
+
+        grid.querySelectorAll(".certificate-media img").forEach((img) => {
+            img.addEventListener("error", () => {
+                img.classList.add("is-broken");
+                img.closest(".certificate-media")?.classList.add("is-placeholder");
+            }, { once: true });
+        });
+    });
+}
+
+
 // SECTION: EDUCATION & CURRENT FOCUS
 function renderEducationAndFocus(config) {
     try {
@@ -459,6 +593,7 @@ applySocialAndContactLinks(activeConfig);
 renderAboutSection(activeConfig);
 renderSkillsSection(activeConfig);
 renderProjectsSection(activeConfig);
+renderCertificatesSection(activeConfig);
 renderEducationAndFocus(activeConfig);
 
 
@@ -629,3 +764,39 @@ const yearEl = document.getElementById("year");
 if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
 }
+
+
+// SECTION: THEME TOGGLE
+const themeToggle = document.getElementById("themeToggle");
+const rootElement = document.documentElement;
+
+function applyTheme(theme, savePreference = false) {
+    const nextTheme = theme === "light" ? "light" : "dark";
+    rootElement.dataset.theme = nextTheme;
+
+    if (themeToggle) {
+        const isLight = nextTheme === "light";
+        themeToggle.setAttribute("aria-pressed", String(isLight));
+        themeToggle.setAttribute(
+            "aria-label",
+            isLight
+                ? "Theme: light mode. Activate to switch to dark mode."
+                : "Theme: dark mode. Activate to switch to light mode."
+        );
+    }
+
+    if (savePreference) {
+        try {
+            localStorage.setItem("portfolio-theme", nextTheme);
+        } catch {
+            // Theme still works for this page if storage is unavailable.
+        }
+    }
+}
+
+applyTheme(rootElement.dataset.theme);
+
+themeToggle?.addEventListener("click", () => {
+    const nextTheme = rootElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(nextTheme, true);
+});

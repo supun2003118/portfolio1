@@ -30,6 +30,27 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <script>
+        (() => {
+            let theme = "dark";
+
+            try {
+                const savedTheme = localStorage.getItem("portfolio-theme");
+                if (savedTheme === "light" || savedTheme === "dark") {
+                    theme = savedTheme;
+                } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+                    theme = "light";
+                }
+            } catch {
+                if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+                    theme = "light";
+                }
+            }
+
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -54,6 +75,7 @@
             <li><a href="#skills">Skills</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#education">Education</a></li>
+            <li><a href="#certificates">Certificates</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
 
@@ -67,6 +89,15 @@
                 <i class="fa-solid fa-download" aria-hidden="true"></i>
                 CV
             </a>
+
+            <button class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Theme: dark mode. Activate to switch to light mode."
+                    aria-pressed="false">
+                <i class="fa-solid fa-moon theme-icon-dark" aria-hidden="true"></i>
+                <i class="fa-solid fa-sun theme-icon-light" aria-hidden="true"></i>
+            </button>
 
             <button class="menu-btn"
                     id="menuBtn"
@@ -563,6 +594,37 @@
 </section>
 
 
+<!-- SECTION: CERTIFICATES -->
+<section class="section certificates-section" id="certificates" aria-labelledby="certificatesTitle">
+    <div class="container">
+        <div class="section-heading">
+            <span>05 — Certificates &amp; Achievements</span>
+            <h2 id="certificatesTitle">
+                Learning and
+                <strong>recognition.</strong>
+            </h2>
+            <p>A selection of certificates and practical learning experiences.</p>
+        </div>
+
+        <div class="certificates-groups" id="certificatesGroups">
+            <section class="certificate-group" aria-labelledby="itCertificatesHeading">
+                <h3 id="itCertificatesHeading">IT &amp; Technology Certificates</h3>
+                <div class="certificates-grid"
+                     id="certificatesGrid"
+                     aria-label="IT and technology certificates"></div>
+            </section>
+
+            <section class="certificate-group" aria-labelledby="sportsAchievementsHeading">
+                <h3 id="sportsAchievementsHeading">Sports Achievements</h3>
+                <div class="certificates-grid"
+                     id="sportsAchievementsGrid"
+                     aria-label="Sports achievements"></div>
+            </section>
+        </div>
+    </div>
+</section>
+
+
 <!-- SECTION: CURRENT FOCUS -->
 <section class="section focus-section" aria-labelledby="focusHeading">
 
@@ -620,7 +682,7 @@
 
         <div class="section-heading">
 
-            <span>05 — Contact</span>
+            <span>06 — Contact</span>
 
             <h2 id="contactTitle">
                 Let's build something

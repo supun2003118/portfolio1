@@ -163,5 +163,94 @@ const PORTFOLIO_CONFIG = {
             { icon: "fa-solid fa-database", label: "Database Systems" },
             { icon: "fa-brands fa-github", label: "Git & GitHub" }
         ]
-    }
+    },
+
+    // SECTION: CERTIFICATES & ACHIEVEMENTS
+    // Add image paths and verified credential URLs when available.
+    certificates: [
+        {
+            title: "Getting Started with Cisco Packet Tracer",
+            issuer: "",
+            type: "Certificate",
+            image: "",
+            credentialUrl: ""
+        },
+        {
+            title: "International Diploma in IT and English – Level 3",
+            issuer: "OTHM Qualifications",
+            type: "Certificate",
+            image: "",
+            credentialUrl: ""
+        },
+        {
+            title: "Diploma in English",
+            issuer: "SIBA Campus",
+            type: "Certificate",
+            image: "",
+            credentialUrl: ""
+        },
+        {
+            title: "Diploma in ICT – With Distinction",
+            issuer: "Vidwin Higher Education Institute",
+            type: "Certificate",
+            image: "",
+            credentialUrl: ""
+        },
+        {
+            title: "ESP32 Workshop",
+            issuer: "ROST Society",
+            type: "Workshop / Achievement",
+            image: "",
+            credentialUrl: ""
+        }
+    ],
+
+    // Add only verified details. Leave empty until you provide records.
+    cricketAchievements: [
+        {
+            title: "Your verified achievement or event title",
+            sportCategory: "Cricket",
+            organization: "Verified school, university, or organization",
+            date: "",
+            image: "",
+            credentialUrl: ""
+        }
+    ],
+
+    // Add only verified university sports records. Leave empty until provided.
+    universitySports: [],
+
+    // SECTION: TESTIMONIALS DATA
+    testimonials: [
+        {
+            client: "John Doe",
+            feedback:
+                "Supun is a highly skilled developer who delivered our project on time and exceeded expectations.",
+            rating: 5
+        },
+        {
+            client: "Jane Smith",
+            feedback:
+                "The website Supun developed for us has transformed our online presence. Highly recommend!",
+            rating: 5
+        },
+        {
+            client: "Sam Lee",
+            feedback:
+                "Excellent problem-solving skills. Supun was able to troubleshoot and resolve issues quickly.",
+            rating: 4.5
+        }
+    ],
+
+    // Add only sports achievements with details you have verified.
+    sportsAchievements: [
+        {
+            title: "",
+            sportEventName: "",
+            organization: "",
+            year: "",
+            image: "",
+            credentialUrl: ""
+        }
+    ],
 };
