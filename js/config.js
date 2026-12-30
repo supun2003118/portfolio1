@@ -24,8 +24,8 @@ const PORTFOLIO_CONFIG = {
     // SECTION: SOCIAL & CONTACT LINKS
     links: {
         github: "https://github.com/supun2003118",
-        linkedin: "", // TODO: Add verified LinkedIn profile URL (e.g., https://www.linkedin.com/in/...)
-        email: "" // TODO: Add verified email address (e.g., name@example.com)
+        linkedin: "https://www.linkedin.com/in/supun-abeyrathne-799970380/", // TODO: Add verified LinkedIn profile URL (e.g., https://www.linkedin.com/in/...)
+        email: "itt2023082@tec.rjt.ac.lk" // TODO: Add verified email address (e.g., name@example.com)
     },
 
     // SECTION: CONTACT FORM (FORMSPREE)
