@@ -10,8 +10,8 @@ const PORTFOLIO_CONFIG = {
         introduction:
             "ICT Undergraduate at Rajarata University of Sri Lanka, passionate about software development, web technologies, databases and creating practical digital solutions.",
         // Standardized folder path (archive contains "assests/"; see Phase 5 report to align folder name)
-        cvPath: "assets/Supun-CV.pdf", // TODO: Place your CV PDF at assets/Supun-CV.pdf or update to your real filename
-        cvAvailable: false, // Set to true once the CV PDF file exists at cvPath
+        cvPath: "assests/cv.pdf", // TODO: Place your CV PDF at assets/Supun-CV.pdf or update to your real filename
+        cvAvailable: true, // Set to true once the CV PDF file exists at cvPath
         profileImage: "images/profile.jpg",
         roleWords: [
             "ICT Undergraduate",
