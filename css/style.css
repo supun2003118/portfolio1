@@ -727,7 +727,7 @@ textarea:focus-visible {
 }
 
 .project-image {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     position: relative;
     overflow: hidden;
     isolation: isolate;
@@ -912,7 +912,7 @@ textarea:focus-visible {
 }
 
 .project-content {
-    padding: 24px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
     flex: 1;
