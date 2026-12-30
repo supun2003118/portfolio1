@@ -85,7 +85,7 @@ const PORTFOLIO_CONFIG = {
     projects: [
         {
             number: "01",
-            category: "Web Application",
+            category: "Web Application (Mini Project)",
             title: "University Sports Equipment Management System",
             description:
                 "A system designed to manage sports equipment borrowing, returning and lost-item records within a university environment.",
@@ -99,48 +99,44 @@ const PORTFOLIO_CONFIG = {
         },
         
         {
-            number: "03",
-            category: "Database System",
-            title: "Hospital Management System",
+            number: "02",
+            category: "Web Application (Mini Project)",
+            title: "Habit Tracker",
             description:
-                "A university database project focusing on hospital entities, relationships, ERD design, registration and appointment management.",
+                "A web application that allows users to track their daily habits, set goals, and monitor progress over time.",
             // Add 3-5 screenshot paths here when ready, in the order they should appear.
-            images: [],
+            images: ["images/ht/1.jpg", "images/ht/4.jpg", "images/ht/3.jpg"],
             fallbackIcon: "fa-solid fa-hospital",
             fallbackLabel: "Preview Pending",
-            tech: ["MySQL", "ERD", "PHP", "Database"],
-            url: "" // TODO: Add repository or live demo URL
+            tech: ["PHP", "MySQL", "HTML", "CSS", "JavaScript"],
+            url: "https://github.com/supun2003118/habit-tracker" // TODO: Add repository or live demo URL
         },
-        {
-            number: "04",
-            category: "Embedded Systems",
-            title: "ESP32 Smart Projects",
-            description:
-                "Practical embedded-system experiments using ESP32, LEDs, switches and other electronic components.",
-            // Add 3-5 screenshot paths here when ready, in the order they should appear.
-            images: [],
-            fallbackIcon: "fa-solid fa-microchip",
-            fallbackLabel: "Preview Pending",
-            tech: ["ESP32", "Arduino", "C++", "IoT"],
-            url: "" // TODO: Add repository or live demo URL
-        }
+       
     ],
 
     // SECTION: EDUCATION DATA
     education: [
         {
             year: "Present",
-            title: "Bachelor / Undergraduate Studies",
+            title: "Undergraduate Studies",
             institution: "Rajarata University of Sri Lanka",
             description: "Faculty of Technology — Information and Communication Technology.",
-            tags: ["Programming", "Database", "Web Development", "Networking"]
+            tags: []
         },
         {
-            year: "Academic Journey",
-            title: "Building Practical Skills",
-            institution: "",
+            year: "2020 - 2022",
+            title: "G.C.E. Advanced Level",
+            institution: "Govt.Science College, Matale",
             description:
-                "Developing knowledge through university assignments, software projects, database design, programming and practical experiments.",
+                "Completed G.C.E. Advanced Level with a focus on Technology Stream, achieving strong results in ICT and related fields.",
+            tags: []
+        },
+        {
+            year: "2019",
+            title: "G.C.E. Ordinary Level",
+            institution: "Mt/Sirimavo Bandaranaike Model School, Matale",
+            description:
+                "",
             tags: []
         }
     ],
