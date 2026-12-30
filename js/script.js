@@ -320,7 +320,15 @@ function renderSkillsSection(config) {
 }
 
 
-// SECTION: PROJECTS & IMAGE FALLBACKS
+// SECTION: PROJECTS & IMAGE GALLERIES
+function getProjectScreenshots(project) {
+    const paths = Array.isArray(project?.images) ? project.images : [];
+
+    return paths
+        .map((entry) => typeof entry === "string" ? entry.trim() : "")
+        .filter((path) => path && isSafeCertificateUrl(path));
+}
+
 function attachProjectImageFallbacks(container) {
     if (!container) return;
 
@@ -336,77 +344,239 @@ function attachProjectImageFallbacks(container) {
                 ? wrapper.dataset.fallbackIcon.trim()
                 : "fa-solid fa-folder-open";
             const label = wrapper.dataset.fallbackLabel || "Preview Pending";
-
             const placeholder = document.createElement("div");
             placeholder.className = "project-placeholder";
-            placeholder.innerHTML = `
-                <i class="${iconClass}" aria-hidden="true"></i>
-                <span>${escapeHtml(label)}</span>
-            `;
+            placeholder.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i><span>${escapeHtml(label)}</span>`;
             wrapper.appendChild(placeholder);
         };
 
-        img.addEventListener("error", showFallback, { once: true });
-        if (img.complete && img.naturalWidth === 0) {
-            showFallback();
-        }
+        img.addEventListener("error", showFallback);
+        img.addEventListener("load", () => {
+            wrapper.classList.remove("is-placeholder");
+            wrapper.querySelector(".project-placeholder")?.remove();
+        });
+        if (img.complete && img.naturalWidth === 0) showFallback();
     });
+
+    container.querySelectorAll(".project-thumbnail img").forEach((img) => {
+        img.addEventListener("error", () => img.closest(".project-thumbnail")?.classList.add("is-broken"));
+        if (img.complete && img.naturalWidth === 0) img.closest(".project-thumbnail")?.classList.add("is-broken");
+    });
+}
+
+function renderProjectGallery(project, projectIndex, inDialog = false) {
+    const screenshots = getProjectScreenshots(project);
+    const galleryId = inDialog ? "project-dialog-gallery" : `project-gallery-${projectIndex}`;
+    const fallbackIcon = isSafeIconClass(project.fallbackIcon)
+        ? project.fallbackIcon.trim()
+        : "fa-solid fa-folder-open";
+    const fallbackLabel = project.fallbackLabel || "Preview Pending";
+    const firstScreenshot = screenshots[0] || "";
+    const emptyPreview = `<div class="project-placeholder"><i class="${fallbackIcon}" aria-hidden="true"></i><span>${escapeHtml(fallbackLabel)}</span></div>`;
+    const image = `
+        <div class="project-image" data-fallback-icon="${escapeHtml(fallbackIcon)}" data-fallback-label="${escapeHtml(fallbackLabel)}">
+            ${firstScreenshot ? `<img data-project-main-image src="${escapeHtml(firstScreenshot)}" alt="${escapeHtml(project.title)} screenshot 1 of ${screenshots.length}" width="800" height="480" loading="lazy" decoding="async">` : emptyPreview}
+            <span class="project-number">${escapeHtml(project.number)}</span>
+            ${inDialog ? "" : `<span class="project-preview-action"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>View details</span></span>`}
+        </div>`;
+
+    return `
+        <div class="project-gallery${inDialog ? " project-gallery-dialog" : ""}" id="${galleryId}" data-project-gallery>
+            ${inDialog ? image : `<button class="project-preview-trigger" type="button" data-project-open="${projectIndex}" aria-label="View project details and screenshots for ${escapeHtml(project.title)}">${image}</button>`}
+            ${screenshots.length > 1 ? `
+                <div class="project-thumbnails" role="group" aria-label="${escapeHtml(project.title)} screenshots">
+                    ${screenshots.map((path, index) => `
+                        <button class="project-thumbnail${index === 0 ? " is-active" : ""}" type="button" data-project-thumb="${index}"
+                                aria-label="Show screenshot ${index + 1} of ${screenshots.length}" aria-pressed="${index === 0}">
+                            <img src="${escapeHtml(path)}" alt="" loading="lazy" decoding="async"><span>${String(index + 1).padStart(2, "0")}</span>
+                        </button>`).join("")}
+                </div>` : screenshots.length === 1 ? `<span class="project-gallery-count">1 screenshot</span>` : ""}
+        </div>`;
+}
+
+function renderProjectLinks(project, includeLegacyLink = false) {
+    const links = [];
+    const githubUrl = typeof project.githubUrl === "string" && isSafeHttpUrl(project.githubUrl.trim()) ? project.githubUrl.trim() : "";
+    const demoUrl = typeof project.demoUrl === "string" && isSafeHttpUrl(project.demoUrl.trim()) ? project.demoUrl.trim() : "";
+    const legacyUrl = typeof project.url === "string" && isSafeHttpUrl(project.url.trim()) ? project.url.trim() : "";
+
+    if (githubUrl) links.push({ label: "GitHub", url: githubUrl, icon: "fa-brands fa-github" });
+    if (demoUrl) links.push({ label: "Live Demo", url: demoUrl, icon: "fa-solid fa-arrow-up-right-from-square" });
+    if (includeLegacyLink && legacyUrl && legacyUrl !== githubUrl && legacyUrl !== demoUrl) {
+        links.push({ label: "View Project", url: legacyUrl, icon: "fa-solid fa-arrow-up-right-from-square" });
+    }
+    return links;
+}
+
+function renderOptionalProjectDetails(project) {
+    return [
+        { label: "Problem", value: project.problem },
+        { label: "Objectives", value: project.objectives },
+        { label: "Key Features", value: project.features }
+    ].map(({ label, value }) => {
+        const items = Array.isArray(value) ? value : value ? [value] : [];
+        if (!items.length) return "";
+        const content = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+        return `<section class="project-detail-block"><h3>${label}</h3>${items.length > 1 ? `<ul>${content}</ul>` : `<p>${escapeHtml(items[0])}</p>`}</section>`;
+    }).join("");
+}
+
+function renderProjectDialog(project, projectIndex) {
+    const technologies = Array.isArray(project.tech)
+        ? project.tech.map((item) => `<span>${escapeHtml(item)}</span>`).join("")
+        : "";
+    const links = renderProjectLinks(project, true);
+    const status = typeof project.status === "string" && project.status.trim()
+        ? `<span class="project-status">${escapeHtml(project.status.trim())}</span>`
+        : "";
+    const projectType = typeof project.projectType === "string" && project.projectType.trim()
+        ? `<span class="project-type">${escapeHtml(project.projectType.trim())}</span>`
+        : "";
+
+    return `
+        <div class="project-dialog-header">
+            <div><span class="project-category">${escapeHtml(project.category)}</span><h2 id="projectDialogTitle">${escapeHtml(project.title)}</h2></div>
+            <button class="project-dialog-close" type="button" data-project-close aria-label="Close project details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="project-dialog-meta">${projectType}${status}</div>
+        <div class="project-dialog-layout">
+            <div class="project-dialog-media">${renderProjectGallery(project, projectIndex, true)}</div>
+            <div class="project-dialog-copy">
+                <section class="project-detail-block"><h3>Overview</h3><p>${escapeHtml(project.description)}</p></section>
+                ${renderOptionalProjectDetails(project)}
+                ${technologies ? `<section class="project-detail-block"><h3>Technologies</h3><div class="project-tech">${technologies}</div></section>` : ""}
+                ${links.length ? `<div class="project-dialog-links">${links.map((link) => `<a class="project-link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"><i class="${link.icon}" aria-hidden="true"></i>${link.label}</a>`).join("")}</div>` : ""}
+            </div>
+        </div>`;
 }
 
 function renderProjectsSection(config) {
     const grid = document.getElementById("projectsGrid");
+    const dialog = document.getElementById("projectDetailsDialog");
+    const dialogContent = document.getElementById("projectDialogContent");
     if (!grid || !Array.isArray(config?.projects) || !config.projects.length) return;
 
     try {
-        grid.innerHTML = config.projects
-            .map((project) => {
-                const tech = Array.isArray(project.tech)
-                    ? project.tech.map((item) => `<span>${escapeHtml(item)}</span>`).join("")
-                    : "";
-                const rawUrl = typeof project.url === "string" ? project.url.trim() : "";
-                const hasSafeUrl = isSafeHttpUrl(rawUrl);
-                const linkAttrs = hasSafeUrl
-                    ? `href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer"`
-                    : `href="#projects" aria-disabled="true"`;
-                const linkClass = hasSafeUrl ? "project-link" : "project-link is-disabled";
-                const linkLabel = hasSafeUrl ? "View Project" : "Link Pending";
-                const fallbackIcon = isSafeIconClass(project.fallbackIcon)
-                    ? project.fallbackIcon.trim()
-                    : "fa-solid fa-folder-open";
-                const fallbackLabel = project.fallbackLabel || "Preview Pending";
+        grid.innerHTML = config.projects.map((project, index) => {
+            const tech = Array.isArray(project.tech)
+                ? project.tech.map((item) => `<span>${escapeHtml(item)}</span>`).join("")
+                : "";
+            const links = renderProjectLinks(project, true);
+            const category = project.category ? `<span class="project-category">${escapeHtml(project.category)}</span>` : "";
+            const projectType = typeof project.projectType === "string" && project.projectType.trim()
+                ? `<span class="project-type">${escapeHtml(project.projectType.trim())}</span>`
+                : "";
+            const status = typeof project.status === "string" && project.status.trim()
+                ? `<span class="project-status">${escapeHtml(project.status.trim())}</span>`
+                : "";
+            const linkMarkup = links.length
+                ? links.map((link) => `<a class="project-link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"><i class="${link.icon}" aria-hidden="true"></i>${link.label}</a>`).join("")
+                : `<span class="project-link is-disabled" aria-disabled="true">Link Pending</span>`;
 
-                return `
-                    <article class="project-card">
-                        <div class="project-image"
-                             data-fallback-icon="${escapeHtml(fallbackIcon)}"
-                             data-fallback-label="${escapeHtml(fallbackLabel)}">
-                            <img src="${escapeHtml(project.image)}"
-                                 alt="${escapeHtml(project.title)} preview"
-                                 width="800"
-                                 height="480"
-                                 loading="lazy"
-                                 decoding="async">
-                            <div class="project-number">${escapeHtml(project.number)}</div>
+            return `
+                <article class="project-card" data-project-index="${index}">
+                    ${renderProjectGallery(project, index)}
+                    <div class="project-content">
+                        <div class="project-card-meta">${category}${projectType}${status}</div>
+                        <h3>${escapeHtml(project.title)}</h3>
+                        <p>${escapeHtml(project.description)}</p>
+                        <div class="project-tech">${tech}</div>
+                        <div class="project-card-actions">
+                            <button class="project-details-button" type="button" data-project-open="${index}">View Details<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                            ${linkMarkup}
                         </div>
-                        <div class="project-content">
-                            <span class="project-category">${escapeHtml(project.category)}</span>
-                            <h3>${escapeHtml(project.title)}</h3>
-                            <p>${escapeHtml(project.description)}</p>
-                            <div class="project-tech">${tech}</div>
-                            <a class="${linkClass}" ${linkAttrs}>
-                                ${linkLabel}
-                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </article>
-                `;
-            })
-            .join("");
+                    </div>
+                </article>`;
+        }).join("");
 
         attachProjectImageFallbacks(grid);
+
+        if (dialog && dialogContent) {
+            grid.addEventListener("click", (event) => {
+                const thumbnail = event.target.closest("[data-project-thumb]");
+                if (thumbnail) {
+                    const card = thumbnail.closest(".project-card");
+                    const project = config.projects[Number(card?.dataset.projectIndex)];
+                    const gallery = thumbnail.closest("[data-project-gallery]");
+                    const screenshots = getProjectScreenshots(project || {});
+                    const selectedIndex = Number(thumbnail.dataset.projectThumb);
+                    selectProjectScreenshot(gallery, project, screenshots, selectedIndex);
+                    updateProjectThumbnailState(gallery, thumbnail);
+                    return;
+                }
+
+                const openButton = event.target.closest("[data-project-open]");
+                if (!openButton) return;
+                const projectIndex = Number(openButton.dataset.projectOpen);
+                const project = config.projects[projectIndex];
+                if (!project) return;
+                dialog.dataset.projectIndex = String(projectIndex);
+                dialogContent.innerHTML = renderProjectDialog(project, projectIndex);
+                attachProjectImageFallbacks(dialogContent);
+                dialog.showModal();
+                dialog.querySelector("[data-project-close]")?.focus();
+            });
+
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog || event.target.closest("[data-project-close]")) {
+                    dialog.close();
+                    return;
+                }
+
+                const thumbnail = event.target.closest("[data-project-thumb]");
+                if (!thumbnail) return;
+                const gallery = thumbnail.closest("[data-project-gallery]");
+                const project = config.projects[Number(dialog.dataset.projectIndex)];
+                const screenshots = getProjectScreenshots(project || {});
+                const selectedIndex = Number(thumbnail.dataset.projectThumb);
+                selectProjectScreenshot(gallery, project, screenshots, selectedIndex);
+                updateProjectThumbnailState(gallery, thumbnail);
+            });
+
+            dialog.addEventListener("cancel", (event) => {
+                event.preventDefault();
+                dialog.close();
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && dialog.open) {
+                    event.preventDefault();
+                    dialog.close();
+                }
+            }, true);
+
+            dialog.addEventListener("close", () => {
+                grid.querySelector(`.project-card[data-project-index="${dialog.dataset.projectIndex}"] [data-project-open]`)?.focus();
+            });
+        }
     } catch (error) {
         console.warn("Unable to render Projects section from config:", error);
     }
+}
+
+function updateProjectThumbnailState(gallery, selectedThumbnail) {
+    gallery?.querySelectorAll(".project-thumbnail").forEach((thumbnail) => {
+        const isActive = thumbnail === selectedThumbnail;
+        thumbnail.classList.toggle("is-active", isActive);
+        thumbnail.setAttribute("aria-pressed", String(isActive));
+    });
+}
+
+function selectProjectScreenshot(gallery, project, screenshots, selectedIndex) {
+    const image = gallery?.querySelector("[data-project-main-image]");
+    const selectedPath = screenshots[selectedIndex];
+    if (!image || !selectedPath) return;
+
+    image.classList.remove("is-changing");
+    void image.offsetWidth;
+    image.classList.add("is-changing");
+    image.src = selectedPath;
+    image.alt = `${project.title} screenshot ${selectedIndex + 1} of ${screenshots.length}`;
+    gallery.querySelector(".project-image")?.classList.remove("is-placeholder");
+    gallery.querySelector(".project-placeholder")?.remove();
+    image.addEventListener("animationend", (event) => {
+        if (event.animationName === "projectScreenshotFade") image.classList.remove("is-changing");
+    }, { once: true });
 }
 
 

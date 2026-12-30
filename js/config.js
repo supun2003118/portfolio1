@@ -46,10 +46,10 @@ const PORTFOLIO_CONFIG = {
             "My interests include software development, web development, database systems, UI/UX design and embedded technologies. I enjoy learning new technologies and applying them to practical university projects."
         ],
         info: [
-            { label: "Name", value: "Supun Sandaruwan" },
+            { label: "Name", value: "Supun Sandaruwan Abeyrathne" },
             { label: "Field", value: "Information & Communication Technology" },
             { label: "University", value: "Rajarata University of Sri Lanka" },
-            { label: "Career Goal", value: "Software Engineer" }
+            { label: "Career Goal", value: "IT Professional" }
         ]
     },
 
@@ -71,7 +71,7 @@ const PORTFOLIO_CONFIG = {
             icon: "fa-solid fa-database",
             title: "Database",
             description: "Designing databases and working with relational database systems.",
-            tags: ["MySQL", "SQL", "ERD", "Database Design"]
+            tags: ["MySQL", "SQL", "Database Design"]
         },
         {
             icon: "fa-solid fa-toolbox",
@@ -86,34 +86,26 @@ const PORTFOLIO_CONFIG = {
         {
             number: "01",
             category: "Web Application",
-            title: "University Sports Equipment Borrowing System",
+            title: "University Sports Equipment Management System",
             description:
                 "A system designed to manage sports equipment borrowing, returning and lost-item records within a university environment.",
-            image: "images/sports-system.jpg", // TODO: Add images/sports-system.jpg
+            // Add 3-5 screenshot paths here when ready, in the order they should appear.
+            // Example: images: ["images/sports-1.png", "images/sports-2.png", "images/sports-3.png"]
+            images: ["images/ss/ss1.jpg", "images/ss/ss2.jpg", "images/ss/ss3.jpg", "images/ss/ss4.jpg"],
             fallbackIcon: "fa-solid fa-volleyball",
             fallbackLabel: "Preview Pending",
             tech: ["PHP", "MySQL", "HTML", "CSS"],
             url: "" // TODO: Add repository or live demo URL
         },
-        {
-            number: "02",
-            category: "Java / OOP",
-            title: "Digital Banking System",
-            description:
-                "A Java-based academic project demonstrating object-oriented programming concepts including inheritance, encapsulation, abstraction and exception handling.",
-            image: "images/banking-system.jpg", // TODO: Add images/banking-system.jpg
-            fallbackIcon: "fa-solid fa-building-columns",
-            fallbackLabel: "Preview Pending",
-            tech: ["Java", "OOP", "File Handling"],
-            url: "" // TODO: Add repository or live demo URL
-        },
+        
         {
             number: "03",
             category: "Database System",
             title: "Hospital Management System",
             description:
                 "A university database project focusing on hospital entities, relationships, ERD design, registration and appointment management.",
-            image: "images/hospital-system.jpg", // TODO: Add images/hospital-system.jpg
+            // Add 3-5 screenshot paths here when ready, in the order they should appear.
+            images: [],
             fallbackIcon: "fa-solid fa-hospital",
             fallbackLabel: "Preview Pending",
             tech: ["MySQL", "ERD", "PHP", "Database"],
@@ -125,7 +117,8 @@ const PORTFOLIO_CONFIG = {
             title: "ESP32 Smart Projects",
             description:
                 "Practical embedded-system experiments using ESP32, LEDs, switches and other electronic components.",
-            image: "images/esp32-project.jpg", // TODO: Add images/esp32-project.jpg
+            // Add 3-5 screenshot paths here when ready, in the order they should appear.
+            images: [],
             fallbackIcon: "fa-solid fa-microchip",
             fallbackLabel: "Preview Pending",
             tech: ["ESP32", "Arduino", "C++", "IoT"],
