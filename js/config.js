@@ -95,7 +95,7 @@ const PORTFOLIO_CONFIG = {
             fallbackIcon: "fa-solid fa-volleyball",
             fallbackLabel: "Preview Pending",
             tech: ["PHP", "MySQL", "HTML", "CSS"],
-            url: "" // TODO: Add repository or live demo URL
+            url: "https://github.com/supun2003118/university-sports-equipment-system" // TODO: Add repository or live demo URL
         },
         
         {
