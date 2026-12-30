@@ -612,20 +612,56 @@
         <div class="certificates-groups" id="certificatesGroups">
             <section class="certificate-group" aria-labelledby="itCertificatesHeading">
                 <h3 id="itCertificatesHeading">IT &amp; Technology Certificates</h3>
-                <div class="certificates-grid"
-                     id="certificatesGrid"
-                     aria-label="IT and technology certificates"></div>
+                <div class="certificate-carousel">
+                    <button class="certificate-scroll-button" type="button" data-certificate-scroll="left" aria-label="Scroll IT and technology certificates left" aria-controls="certificatesGrid" disabled>
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="certificates-grid" id="certificatesGrid" aria-label="IT and technology certificates" tabindex="0"></div>
+                    <button class="certificate-scroll-button" type="button" data-certificate-scroll="right" aria-label="Scroll IT and technology certificates right" aria-controls="certificatesGrid" disabled>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </section>
 
             <section class="certificate-group" aria-labelledby="sportsAchievementsHeading">
                 <h3 id="sportsAchievementsHeading">Sports Achievements</h3>
-                <div class="certificates-grid"
-                     id="sportsAchievementsGrid"
-                     aria-label="Sports achievements"></div>
+                <div class="certificate-carousel">
+                    <button class="certificate-scroll-button" type="button" data-certificate-scroll="left" aria-label="Scroll sports achievements left" aria-controls="sportsAchievementsGrid" disabled>
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="certificates-grid" id="sportsAchievementsGrid" aria-label="Sports achievements" tabindex="0"></div>
+                    <button class="certificate-scroll-button" type="button" data-certificate-scroll="right" aria-label="Scroll sports achievements right" aria-controls="sportsAchievementsGrid" disabled>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </section>
         </div>
     </div>
 </section>
+
+<dialog class="certificate-dialog" id="certificatePreviewDialog" aria-labelledby="certificatePreviewTitle">
+    <div class="certificate-dialog-panel">
+        <header class="certificate-dialog-header">
+            <div>
+                <span class="certificate-type" id="certificatePreviewType"></span>
+                <h2 id="certificatePreviewTitle"></h2>
+                <p id="certificatePreviewIssuer"></p>
+            </div>
+            <button class="certificate-dialog-close" type="button" data-certificate-close aria-label="Close certificate preview">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="certificate-preview-content" id="certificatePreviewContent"></div>
+        <footer class="certificate-dialog-actions">
+            <a class="certificate-dialog-link" id="certificateDownload" download>
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Download
+            </a>
+            <a class="certificate-dialog-link" id="certificateCredential" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Verify credential
+            </a>
+        </footer>
+    </div>
+</dialog>
 
 
 <!-- SECTION: CURRENT FOCUS -->

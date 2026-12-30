@@ -582,6 +582,16 @@ function selectProjectScreenshot(gallery, project, screenshots, selectedIndex) {
 
 // SECTION: CERTIFICATES
 function renderCertificatesSection(config) {
+    const dialog = document.getElementById("certificatePreviewDialog");
+    const previewContent = document.getElementById("certificatePreviewContent");
+    const previewTitle = document.getElementById("certificatePreviewTitle");
+    const previewIssuer = document.getElementById("certificatePreviewIssuer");
+    const previewType = document.getElementById("certificatePreviewType");
+    const downloadLink = document.getElementById("certificateDownload");
+    const credentialLink = document.getElementById("certificateCredential");
+    let activeTrigger = null;
+    let lockedScrollY = 0;
+
     const groups = [
         {
             gridId: "certificatesGrid",
@@ -591,7 +601,11 @@ function renderCertificatesSection(config) {
         },
         {
             gridId: "sportsAchievementsGrid",
-            entries: config?.sportsAchievements,
+            entries: [
+                ...(Array.isArray(config?.sportsAchievements) ? config.sportsAchievements : []),
+                ...(Array.isArray(config?.cricketAchievements) ? config.cricketAchievements : []),
+                ...(Array.isArray(config?.universitySports) ? config.universitySports : [])
+            ],
             emptyMessage: "No sports achievements have been added yet.",
             category: "sports"
         }
@@ -601,12 +615,12 @@ function renderCertificatesSection(config) {
         const grid = document.getElementById(gridId);
         if (!grid) return;
 
-        if (!Array.isArray(entries) || entries.length === 0) {
+        if (!Array.isArray(entries) || !entries.some((item) => typeof item?.title === "string" && item.title.trim())) {
             grid.innerHTML = `<p class="certificates-empty">${escapeHtml(emptyMessage)}</p>`;
             return;
         }
 
-        grid.innerHTML = entries.map((item) => {
+        grid.innerHTML = entries.map((item, index) => {
             const title = typeof item?.title === "string" && item.title.trim()
                 ? item.title.trim()
                 : "";
@@ -623,7 +637,11 @@ function renderCertificatesSection(config) {
             const year = typeof item.year === "string" || typeof item.year === "number"
                 ? String(item.year).trim()
                 : "";
-            const imageUrl = isSafeCertificateUrl(item.image) ? item.image.trim() : "";
+            const assetValue = typeof item.file === "string" && item.file.trim()
+                ? item.file
+                : item.image;
+            const assetUrl = isSafeCertificateUrl(assetValue) ? assetValue.trim() : "";
+            const isPdf = /\.pdf(?:[?#]|$)/i.test(assetUrl);
             const credentialUrl = isSafeCertificateUrl(item.credentialUrl)
                 ? item.credentialUrl.trim()
                 : "";
@@ -655,23 +673,18 @@ function renderCertificatesSection(config) {
                     <span>Preview unavailable</span>
                 </div>`;
 
-            const imageContent = imageUrl
-                ? `<img src="${escapeHtml(imageUrl)}"
-                        alt="${escapeHtml(title)} image"
+            const imageContent = assetUrl && !isPdf
+                ? `<img src="${escapeHtml(assetUrl)}"
+                        alt="${category === "sports" ? "Sports achievement certificate" : `${escapeHtml(title)} image`}"
                         loading="lazy"
                         decoding="async">
                    ${placeholder}`
-                : placeholder;
-
-            const media = credentialUrl
-                ? `<a class="certificate-media"
-                      href="${escapeHtml(credentialUrl)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="View certificate or achievement: ${escapeHtml(title)}">
-                       ${imageContent}
-                   </a>`
-                : `<div class="certificate-media">${imageContent}</div>`;
+                : assetUrl
+                    ? `<div class="certificate-placeholder" aria-hidden="true">
+                           <i class="fa-solid fa-file-pdf"></i>
+                           <span>PDF certificate</span>
+                       </div>`
+                    : placeholder;
 
             const viewLink = credentialUrl
                 ? `<a class="certificate-link"
@@ -681,15 +694,29 @@ function renderCertificatesSection(config) {
                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                    </a>`
                 : "";
+            const cardContent = category === "sports"
+                ? `<div class="certificate-content">
+                       <h4>${escapeHtml(title)}</h4>
+                       ${organization ? `<p class="certificate-issuer">${escapeHtml(organization)}</p>` : ""}
+                       ${viewLink}
+                   </div>`
+                : `<div class="certificate-content">
+                       <h4>${escapeHtml(title)}</h4>
+                       ${details}
+                       ${viewLink}
+                   </div>`;
 
             return `
                 <article class="certificate-card">
-                    ${media}
-                    <div class="certificate-content">
-                        <h4>${escapeHtml(title)}</h4>
-                        ${details}
-                        ${viewLink}
-                    </div>
+                    <button class="certificate-media${isPdf ? " is-pdf" : ""}${assetUrl ? "" : " is-placeholder"}" type="button"
+                            data-certificate-open="${escapeHtml(gridId)}:${index}"
+                            aria-label="${category === "sports" ? "Preview sports achievement certificate" : `Preview certificate or achievement: ${escapeHtml(title)}`}">
+                        ${imageContent}
+                        <span class="certificate-open-hint" aria-hidden="true">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                        </span>
+                    </button>
+                    ${cardContent}
                 </article>`;
         }).join("");
 
@@ -699,7 +726,116 @@ function renderCertificatesSection(config) {
                 img.closest(".certificate-media")?.classList.add("is-placeholder");
             }, { once: true });
         });
+
+        grid.addEventListener("click", (event) => {
+            const trigger = event.target.closest("[data-certificate-open]");
+            if (!trigger || !dialog || !previewContent) return;
+
+            const [sourceGridId, itemIndex] = trigger.dataset.certificateOpen.split(":");
+            const item = entries[Number(itemIndex)];
+            if (!item) return;
+
+            const assetValue = typeof item.file === "string" && item.file.trim()
+                ? item.file
+                : item.image;
+            const assetUrl = isSafeCertificateUrl(assetValue) ? assetValue.trim() : "";
+            const title = typeof item.title === "string" ? item.title.trim() : "Certificate preview";
+            const issuer = typeof item.issuer === "string" && item.issuer.trim()
+                ? item.issuer.trim()
+                : (item.organization || item.sportEventName || "");
+            const date = item.date || item.year || "";
+            const credentialUrl = isSafeCertificateUrl(item.credentialUrl)
+                ? item.credentialUrl.trim()
+                : "";
+            const type = typeof item.type === "string" && item.type.trim()
+                ? item.type.trim()
+                : sourceGridId === "sportsAchievementsGrid" ? "Sports achievement" : "Certificate";
+            const isSports = sourceGridId === "sportsAchievementsGrid";
+
+            const previewMeta = previewTitle.parentElement;
+            if (previewMeta) previewMeta.hidden = isSports;
+            if (isSports) dialog.setAttribute("aria-label", "Sports achievement certificate preview");
+            else dialog.removeAttribute("aria-label");
+            previewTitle.textContent = isSports ? "" : title;
+            previewIssuer.textContent = [issuer, date].filter(Boolean).join(" · ");
+            previewIssuer.hidden = !previewIssuer.textContent;
+            previewType.textContent = isSports ? "" : type;
+            previewContent.innerHTML = assetUrl
+                ? /\.pdf(?:[?#]|$)/i.test(assetUrl)
+                    ? `<iframe src="${escapeHtml(assetUrl)}" title="${escapeHtml(title)} PDF preview"></iframe>`
+                    : `<img src="${escapeHtml(assetUrl)}" alt="${escapeHtml(title)}">`
+                : `<div class="certificate-preview-empty"><i class="fa-solid fa-award" aria-hidden="true"></i><span>Preview unavailable</span></div>`;
+
+            downloadLink.href = assetUrl || "#";
+            downloadLink.hidden = !assetUrl;
+            credentialLink.href = credentialUrl || "#";
+            credentialLink.hidden = !credentialUrl;
+            activeTrigger = trigger;
+            lockedScrollY = window.scrollY;
+            document.body.style.setProperty("--certificate-dialog-scroll-y", `-${lockedScrollY}px`);
+            document.body.classList.add("certificate-dialog-open");
+            dialog.showModal();
+            dialog.querySelector("[data-certificate-close]")?.focus();
+        });
+
+        const carousel = grid.closest(".certificate-carousel");
+        const scrollButtons = carousel?.querySelectorAll("[data-certificate-scroll]") || [];
+        const updateScrollButtons = () => {
+            const maxScroll = grid.scrollWidth - grid.clientWidth;
+            scrollButtons.forEach((button) => {
+                button.disabled = button.dataset.certificateScroll === "left"
+                    ? grid.scrollLeft <= 1
+                    : grid.scrollLeft >= maxScroll - 1;
+            });
+        };
+
+        scrollButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const direction = button.dataset.certificateScroll === "left" ? -1 : 1;
+                grid.scrollBy({
+                    left: direction * Math.max(grid.clientWidth * 0.8, 240),
+                    behavior: prefersReducedMotion ? "auto" : "smooth"
+                });
+            });
+        });
+        grid.addEventListener("scroll", updateScrollButtons, { passive: true });
+        grid.addEventListener("wheel", (event) => {
+            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            const maxScroll = grid.scrollWidth - grid.clientWidth;
+            const nextScroll = Math.max(0, Math.min(maxScroll, grid.scrollLeft + event.deltaY));
+            if (nextScroll === grid.scrollLeft) return;
+            event.preventDefault();
+            grid.scrollLeft = nextScroll;
+        }, { passive: false });
+        window.addEventListener("resize", updateScrollButtons);
+        requestAnimationFrame(updateScrollButtons);
     });
+
+    if (dialog && previewContent) {
+        dialog.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && dialog.open) {
+                event.preventDefault();
+                dialog.close();
+            }
+        });
+        dialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            dialog.close();
+        });
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog || event.target.closest("[data-certificate-close]")) {
+                dialog.close();
+            }
+        });
+        dialog.addEventListener("close", () => {
+            previewContent.replaceChildren();
+            document.body.classList.remove("certificate-dialog-open");
+            document.body.style.removeProperty("--certificate-dialog-scroll-y");
+            window.scrollTo({ top: lockedScrollY, behavior: "instant" });
+            activeTrigger?.focus();
+            activeTrigger = null;
+        });
+    }
 }
 
 

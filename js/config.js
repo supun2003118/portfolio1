@@ -155,55 +155,107 @@ const PORTFOLIO_CONFIG = {
     },
 
     // SECTION: CERTIFICATES & ACHIEVEMENTS
-    // Add image paths and verified credential URLs when available.
+    // Use a local image/PDF path in image or file; add only verified credential URLs.
     certificates: [
         {
             title: "Getting Started with Cisco Packet Tracer",
-            issuer: "",
+            issuer: "Cisco Networking Academy",
             type: "Certificate",
-            image: "",
+            image: "images/certificates/GS.jpg",
+            credentialUrl: ""
+        },
+        {
+            title: "Exploring Networking with Cisco Packet Tracer",
+            issuer: "Cisco Networking Academy",
+            type: "Certificate",
+            image: "images/certificates/EN.jpg",
             credentialUrl: ""
         },
         {
             title: "International Diploma in IT and English – Level 3",
             issuer: "OTHM Qualifications",
             type: "Certificate",
-            image: "",
+            image: "images/certificates/icbt_1.jpg",
             credentialUrl: ""
         },
         {
             title: "Diploma in English",
             issuer: "SIBA Campus",
             type: "Certificate",
-            image: "",
-            credentialUrl: ""
-        },
-        {
-            title: "Diploma in ICT – With Distinction",
-            issuer: "Vidwin Higher Education Institute",
-            type: "Certificate",
-            image: "",
-            credentialUrl: ""
-        },
-        {
-            title: "ESP32 Workshop",
-            issuer: "ROST Society",
-            type: "Workshop / Achievement",
-            image: "",
+            image: "images/certificates/siba_1.jpg",
             credentialUrl: ""
         }
+        
     ],
 
     // Add only verified details. Leave empty until you provide records.
     cricketAchievements: [
         {
-            title: "Your verified achievement or event title",
+            title: "Inter Faculty Fresher's Cricket-Championship 2026",
             sportCategory: "Cricket",
-            organization: "Verified school, university, or organization",
+            organization: "Rajarata University of Sri Lanka",
             date: "",
-            image: "",
+            image: "images/certificates/sports/2026-2.jpeg",
             credentialUrl: ""
-        }
+        },
+        {
+            title: "Inter Faculty Hockey-2nd Runners up 2026",
+            sportCategory: "Cricket",
+            organization: "Rajarata University of Sri Lanka",
+            date: "",
+            image: "images/certificates/sports/2026-1.jpeg",
+            credentialUrl: ""
+        },
+        {
+            title: "Inter Faculty Fresher's Hockey-1st Runners up 2026",
+            sportCategory: "Cricket",
+            organization: "Rajarata University of Sri Lanka",
+            date: "",
+            image: "images/certificates/sports/2026-3.jpeg",
+            credentialUrl: ""
+        },
+        {
+            title: "Inter Faculty Fresher's Carrom-1st Runners up 2026",
+            sportCategory: "Cricket",
+            organization: "Rajarata University of Sri Lanka",
+            date: "",
+            image: "images/certificates/sports/2026-4.jpeg",
+            credentialUrl: ""
+        },
+      
+        {
+            title: "Annual Inter House Sports Meet 2019",
+            sportCategory: "Cricket",
+            organization: "Mt/Sirimavo Bandaranaike Model School, Matale",
+            date: "",
+            image: "images/certificates/sports/2019-3.jpeg",
+            credentialUrl: ""
+        },
+        {
+            title: "Annual Inter House Sports Meet 2019",
+            sportCategory: "Cricket",
+            organization: "Mt/Sirimavo Bandaranaike Model School, Matale",
+            date: "",
+            image: "images/certificates/sports/2019-2.jpeg",
+            credentialUrl: ""
+        },
+        {
+            title: "Annual Inter House Sports Meet 2019",
+            sportCategory: "Cricket",
+            organization: "Mt/Sirimavo Bandaranaike Model School, Matale",
+            date: "",
+            image: "images/certificates/sports/2019-1.jpeg",
+            credentialUrl: ""
+        },
+        {
+            title: "Annual Inter House Sports Meet 2018",
+            sportCategory: "Cricket",
+            organization: "Mt/Sirimavo Bandaranaike Model School, Matale",
+            date: "",
+            image: "images/certificates/sports/2018.jpeg",
+            credentialUrl: ""
+        },
+
     ],
 
     // Add only verified university sports records. Leave empty until provided.
